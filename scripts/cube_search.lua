@@ -83,8 +83,13 @@ local function clear_result_set()
   end
 end
 
+-- Surfaces of the Blueprint Sandboxes mod: cubes made there for testing are not the real cube.
+local function is_ignored_surface(surface)
+  return surface.name:sub(1, 5) == "bpsb-"
+end
+
 local function add_result(item, count, entity, remote)
-  if entity and result_set.exclude[entity.unit_number] then
+  if entity and (result_set.exclude[entity.unit_number] or is_ignored_surface(entity.surface)) then
     return false
   end
   local weight = search_result_weight[item]
@@ -438,7 +443,7 @@ local function cube_search_players()
 end
 
 local function cube_search_ground(surface, area)
-  if not surface or not surface.valid then
+  if not surface or not surface.valid or is_ignored_surface(surface) then
     return false
   end
 
@@ -928,6 +933,9 @@ function remove_excess_cubes()
 end
 
 function cube_search.hint_entity(entity)
+  if is_ignored_surface(entity.surface) then
+    return
+  end
   if not cube_search_data.last_entities then
     cube_search_data.last_entities = {}
     cube_search_data.last_entities_size = 0
